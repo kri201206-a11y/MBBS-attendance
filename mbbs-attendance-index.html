@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090D10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MBBS Attend" />
+  <title>MBBS 2nd Year · Attendance Tracker</title>
+
+  <!-- Inline Brand Icon (Favicon & Apple Touch Icon) -->
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23090D10'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%2312181E' stroke='%2310B981' stroke-opacity='0.35' stroke-width='2'/%3E%3Cpath d='M12 34h10l5-14 8 24 5-10h12' fill='none' stroke='%2310B981' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='16' r='6' fill='%2310B981'/%3E%3C/svg%3E" />
+  <link id="apple-icon-link" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23090D10'/%3E%3Crect x='8' y='8' width='164' height='164' rx='34' fill='%2312181E' stroke='%2310B981' stroke-opacity='0.4' stroke-width='4'/%3E%3Cpath d='M32 96h28l14-40 24 68 14-28h36' fill='none' stroke='%2310B981' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='140' cy='44' r='14' fill='%2310B981'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #090D10;
+      --surface: #12181E;
+      --surface-2: #171F27;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.12);
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --dim: #6B7280;
+      --emerald: #10B981;
+      --emerald-bright: #34D399;
+      --emerald-tint: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --amber: #F59E0B;
+      --amber-tint: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.3);
+      --red: #EF4444;
+      --red-tint: rgba(239, 68, 68, 0.12);
+      --red-border: rgba(239, 68, 68, 0.3);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* App Container */
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: max(16px, env(safe-area-inset-top)) 16px 104px 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.12);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn.active-sim {
+      border-color: var(--amber-border);
+      background: var(--amber-tint);
+      color: #FBBF24;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    .dot.amber {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+    .dot.dim {
+      background: var(--dim);
+      box-shadow: none;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card {
+      background:
+        radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.09) 0%, rgba(16, 185, 129, 0) 60%),
+        var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 16px 16px;
+      margin-bottom: 12px;
+    }
+
+    .hero-live {
+      background:
+        radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0) 65%),
+        var(--surface);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-emerald {
+      background: var(--emerald-tint);
+      color: var(--emerald-bright);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .badge-amber {
+      background: var(--amber-tint);
+      color: #FBBF24;
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge-red {
+      background: var(--red-tint);
+      color: #F87171;
+      border: 1px solid var(--red-border);
+    }
+
+    .badge-muted {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .hero-pct {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.07);
+      margin: 14px 0 12px;
+    }
+
+    .next-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .next-meta-label {
+      color: var(--muted);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .next-meta-val {
+      color: var(--text);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Action Buttons */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-present {
+      background: var(--emerald-tint);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .btn-absent {
+      background: var(--red-tint);
+      border-color: var(--red-border);
+      color: #F87171;
+    }
+
+    .btn-cancel {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+    }
+
+    .btn-cta {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--emerald-tint);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-bright);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      transition: transform 0.1s, background 0.15s;
+    }
+
+    .btn-cta:active { transform: scale(0.985); }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 9px;
+    }
+
+    /* Banners */
+    .backlog-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--amber-tint);
+      border: 1px solid var(--amber-border);
+      color: #FBBF24;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .muhs-banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--red-tint);
+      border: 1px solid var(--red-border);
+      color: #FCA5A5;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    .muhs-banner strong { color: #F87171; display: block; margin-bottom: 2px; }
+
+    /* Inputs & Swap Panel */
+    .note-input {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(9, 13, 16, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .note-input:focus { border-color: var(--emerald-border); }
+    .note-input::placeholder { color: var(--dim); }
+
+    .swap-panel {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(9, 13, 16, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .chip.selected {
+      background: var(--emerald-tint);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    /* Section Titles */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 2px 10px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+
+    /* Subject Cards */
+    .subject-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .subject-card:active { transform: scale(0.99); }
+
+    .subject-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .subject-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .subject-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .subject-pct {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-align: right;
+    }
+
+    .progress-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Recent Logs */
+    .log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 8px;
+    }
+
+    .log-left { min-width: 0; flex: 1; }
+
+    .log-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .log-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .log-note {
+      font-size: 11.5px;
+      color: var(--dim);
+      margin-top: 3px;
+      font-style: italic;
+    }
+
+    .log-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .trash-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--dim);
+      opacity: 0.65;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .trash-btn:hover, .trash-btn:active {
+      opacity: 1;
+      color: #F87171;
+      background: var(--red-tint);
+    }
+
+    /* Backlogs Day Group */
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 14px 2px 8px;
+      flex-wrap: wrap;
+    }
+
+    .day-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .day-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Compact Floating Icon-Only Bottom Dock */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .dock {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(18, 24, 30, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .dock-btn {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, transform 0.1s;
+    }
+
+    .dock-btn:active { transform: scale(0.92); }
+
+    .dock-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald-bright);
+    }
+
+    .dock-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #090D10;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #12181E;
+      line-height: 1;
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: #12181E;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: rgba(9, 13, 16, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 12px 0 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #090D10;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .text-input:focus { border-color: var(--emerald-border); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 92px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1C252E;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo {
+      background: var(--emerald-tint);
+      color: var(--emerald-bright);
+      border: 1px solid var(--emerald-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M3 13h4l2.5-7 4 12 2.5-5H21" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="19" cy="6" r="2.2" fill="#34D399"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">MBBS 2nd Year</div>
+          <div class="brand-sub">GMC Miraj · Roll 101</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="sim-pill" class="pill-btn" onclick="openSimModal()">
+          <span id="sim-dot" class="dot"></span>
+          <span id="sim-label">Live</span>
+        </button>
+        <button id="sheets-pill" class="pill-btn" onclick="openSheetsModal()">
+          <span id="sync-dot" class="dot dim"></span>
+          <span>Sheets</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View -->
+    <main id="main-view"></main>
+  </div>
+
+  <!-- Compact Icon-Only Floating Dock -->
+  <nav class="dock-wrap" aria-label="Main Navigation">
+    <div class="dock" id="dock"></div>
+  </nav>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div id="modal-sheet" class="modal-sheet"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">
+    <span id="toast-msg"></span>
+    <button id="toast-undo" class="toast-undo" style="display:none;" onclick="undoDelete()">Undo</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS & ROLL NO. 101 SCHEDULE CONFIGURATION
+    // =========================================================================
+    const APP_VERSION = "v2.0";
+    const STORAGE_KEY = "mbbs2_attendance_logs_v2";
+    const LEGACY_KEYS = ["mbbs2_attendance_logs_v1", "mbbs_attendance_logs"];
+    const URL_KEY = "mbbs2_apps_script_url";
+    const QUEUE_KEY = "mbbs2_sync_queue_v2";
+    const SHEET_VIEW_URL = "https://docs.google.com/spreadsheets/d/1kWh8FdYF7sVh0MMD7oVVNTn6eGHazGKSONvZn1jCqGA/edit";
+
+    const START_DATE = "2026-11-16";
+    const END_DATE = "2027-09-05";
+    const VACATION_START = "2027-05-24";
+    const VACATION_END = "2027-05-30";
+
+    const SUBJECTS = ["Pathology", "Pharmacology", "Microbiology", "FMT", "PSM"];
+    const POSTINGS = [
+      { dept: "Pediatrics", start: "2026-11-23", end: "2026-12-20" },
+      { dept: "CM (PSM)", start: "2026-12-21", end: "2027-01-17" },
+      { dept: "ENT", start: "2027-01-18", end: "2027-02-14" },
+      { dept: "Ophthalmology", start: "2027-02-15", end: "2027-03-14" },
+      { dept: "Medicine", start: "2027-03-15", end: "2027-05-09" },
+      { dept: "Surgery", start: "2027-05-10", end: "2027-07-11" },
+      { dept: "OBGY", start: "2027-07-12", end: "2027-09-05" }
+    ];
+
+    // =========================================================================
+    // 2. INLINE PWA MANIFEST (FOR ANDROID HOME SCREEN INSTALL)
+    // =========================================================================
+    (function setupManifest() {
+      const iconSvg = "data:image/svg+xml," + encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='#090D10'/><rect x='24' y='24' width='464' height='464' rx='96' fill='#12181E' stroke='#10B981' stroke-opacity='0.45' stroke-width='12'/><path d='M90 272h80l40-112 68 192 40-80h104' fill='none' stroke='#10B981' stroke-width='34' stroke-linecap='round' stroke-linejoin='round'/><circle cx='396' cy='128' r='36' fill='#34D399'/></svg>"
+      );
+      const manifest = {
+        name: "MBBS 2nd Year Attendance",
+        short_name: "MBBS Attend",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#090D10",
+        theme_color: "#090D10",
+        icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCAL STORAGE MIGRATION
+    // =========================================================================
+    let state = {
+      tab: "home", // home | theory | practical | postings | backlogs
+      logs: [],
+      queue: [],
+      scriptUrl: "",
+      simDate: null, // null = real clock; otherwise Date object
+      swapOpenKey: null,
+      swapOverrides: {}, // slotKey -> { subject, type }
+      notesDraft: {},    // slotKey -> string
+      dismissedBanners: {},
+      lastDeleted: null,
+      syncing: false
+    };
+
+    function loadState() {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const key of LEGACY_KEYS) {
+          const old = localStorage.getItem(key);
+          if (old) { raw = old; break; }
+        }
+      }
+      try {
+        state.logs = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(state.logs)) state.logs = [];
+      } catch { state.logs = []; }
+
+      try {
+        const q = localStorage.getItem(QUEUE_KEY);
+        state.queue = q ? JSON.parse(q) : [];
+        if (!Array.isArray(state.queue)) state.queue = [];
+      } catch { state.queue = []; }
+
+      state.scriptUrl = localStorage.getItem(URL_KEY) || "";
+      saveState();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.logs));
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(state.queue));
+      localStorage.setItem(URL_KEY, state.scriptUrl);
+      updateSyncDot();
+    }
+
+    // =========================================================================
+    // 4. LOCAL DATE & TIMETABLE ENGINE (ZERO UTC DRIFT)
+    // =========================================================================
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function formatLocalISO(d) {
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function parseLocalISO(iso) {
+      const [y, m, day] = iso.split("-").map(Number);
+      return new Date(y, m - 1, day, 12, 0, 0);
+    }
+
+    function formatPrettyDate(iso) {
+      const d = parseLocalISO(iso);
+      return d.toLocaleDateString("en-IN", { month: "short", day: "numeric" });
+    }
+
+    function formatDayHeading(iso) {
+      const d = parseLocalISO(iso);
+      return d.toLocaleDateString("en-IN", { weekday: "short", month: "short", day: "numeric" });
+    }
+
+    function toMinutes(hhmm) {
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function nthWeekdayOfMonth(d) {
+      return Math.floor((d.getDate() - 1) / 7) + 1;
+    }
+
+    function getNow() {
+      return state.simDate ? new Date(state.simDate.getTime()) : new Date();
+    }
+
+    function getPostingDept(iso) {
+      if (iso >= VACATION_START && iso <= VACATION_END) return null;
+      for (const p of POSTINGS) {
+        if (iso >= p.start && iso <= p.end) return p.dept;
+      }
+      return null;
+    }
+
+    function isSecondOrFourthSaturday(d) {
+      if (d.getDay() !== 6) return false;
+      const nth = nthWeekdayOfMonth(d);
+      return nth === 2 || nth === 4;
+    }
+
+    function getSlotsForDate(iso) {
+      if (iso < START_DATE || iso > END_DATE) return [];
+      if (iso >= VACATION_START && iso <= VACATION_END) return [];
+
+      const d = parseLocalISO(iso);
+      const day = d.getDay(); // 0=Sun, 1=Mon ... 6=Sat
+      if (day === 0) return [];
+
+      const nth = nthWeekdayOfMonth(d);
+      const postingDept = getPostingDept(iso);
+      const slots = [];
+
+      const add = (id, start, end, subject, type) => {
+        slots.push({
+          slotId: id,
+          slotKey: `${iso}__${id}`,
+          date: iso,
+          dayName: d.toLocaleDateString("en-IN", { weekday: "long" }),
+          start,
+          end,
+          timeSlot: `${start}–${end}`,
+          subject,
+          type
+        });
+      };
+
+      if (day === 1) { // Monday
+        add("mon-1", "09:00", "10:00", "Pathology", "Theory");
+        if (postingDept) add("mon-p", "10:00", "13:00", postingDept, "Postings");
+        add("mon-2", "14:00", "15:00", "Pharmacology", "Theory");
+        add("mon-3", "15:00", "17:00", "Pharmacology", "Practical");
+      } else if (day === 2) { // Tuesday
+        add("tue-1", "09:00", "10:00", "Microbiology", "Theory");
+        if (postingDept) add("tue-p", "10:00", "13:00", postingDept, "Postings");
+        add("tue-2", "14:00", "15:00", "Pharmacology", "Theory");
+        add("tue-3", "15:00", "17:00", "Pharmacology", "Practical");
+      } else if (day === 3) { // Wednesday
+        add("wed-1", "09:00", "10:00", "Microbiology", "Theory");
+        if (postingDept) add("wed-p", "10:00", "13:00", postingDept, "Postings");
+        add("wed-2", "14:00", "15:00", "Microbiology", "Theory");
+        add("wed-3", "15:00", "17:00", "Microbiology", "Practical");
+      } else if (day === 4) { // Thursday
+        add("thu-1", "09:00", "10:00", "Pathology", "Theory");
+        if (postingDept) add("thu-p", "10:00", "13:00", postingDept, "Postings");
+        add("thu-2", "14:00", "15:00", "FMT", "Theory");
+        add("thu-3", "15:00", "17:00", "Pathology", "Practical");
+      } else if (day === 5) { // Friday
+        add("fri-1", "09:00", "10:00", "Pathology", "Theory");
+        if (postingDept) add("fri-p", "10:00", "13:00", postingDept, "Postings");
+        add("fri-2", "14:00", "15:00", "PSM", "Theory");
+        const pracSubj = (nth === 1 || nth === 3 || nth === 5) ? "FMT" : "PSM";
+        add("fri-3", "15:00", "17:00", pracSubj, "Practical");
+      } else if (day === 6) { // Saturday
+        if (nth === 1 || nth === 3 || nth === 5) {
+          add("sat-1", "09:00", "10:00", "Pathology", "Theory");
+          if (postingDept) add("sat-p", "10:00", "11:30", postingDept, "Postings");
+          add("sat-2", "11:30", "13:00", "Pathology", "Practical");
+          add("sat-3", "14:00", "17:00", "Pathology", "Practical");
+        } else {
+          // 2nd & 4th Saturday: Lecture & Practical Holiday; Postings ONLY
+          if (postingDept) add("sat-p", "10:00", "13:00", postingDept, "Postings");
+        }
+      }
+      return slots;
+    }
+
+    function isSlotLogged(slotKey) {
+      return state.logs.some(l => l.slotKey === slotKey);
+    }
+
+    function getBacklogs() {
+      const now = getNow();
+      const todayISO = formatLocalISO(now);
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const endISO = todayISO < END_DATE ? todayISO : END_DATE;
+      if (endISO < START_DATE) return [];
+
+      const loggedKeys = new Set(state.logs.map(l => l.slotKey).filter(Boolean));
+      const backlogs = [];
+      let cur = parseLocalISO(START_DATE);
+      const endDateObj = parseLocalISO(endISO);
+
+      while (cur <= endDateObj) {
+        const iso = formatLocalISO(cur);
+        const slots = getSlotsForDate(iso);
+        for (const s of slots) {
+          if (loggedKeys.has(s.slotKey)) continue;
+          if (iso < todayISO || (iso === todayISO && toMinutes(s.end) <= nowMin)) {
+            backlogs.push(s);
+          }
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      return backlogs.reverse(); // newest first
+    }
+
+    // =========================================================================
+    // 5. EXACT INTEGER ATTENDANCE MATH (75% THEORY/POSTINGS, 80% PRACTICAL)
+    // =========================================================================
+    function getStats(subject, type) {
+      const items = state.logs.filter(l => l.subject === subject && l.type === type);
+      const present = items.filter(l => l.status === "Present").length;
+      const absent = items.filter(l => l.status === "Absent").length;
+      const cancelled = items.filter(l => l.status === "Cancelled").length;
+      const conducted = present + absent;
+
+      const isPractical = type === "Practical";
+      const targetPct = isPractical ? 80 : 75;
+      const num = isPractical ? 4 : 3;
+      const den = isPractical ? 5 : 4;
+
+      if (conducted === 0) {
+        return { present, absent, cancelled, conducted, pct: null, targetPct, status: "Not Started", needed: 0, bunkable: 0, items };
+      }
+
+      const pct = (present / conducted) * 100;
+      const isSafe = (present * den) >= (num * conducted);
+      const needed = isSafe ? 0 : (num * conducted - den * present);
+      const bunkable = isSafe ? Math.floor((den * present - num * conducted) / num) : 0;
+
+      return {
+        present, absent, cancelled, conducted, pct, targetPct,
+        status: isSafe ? "Safe" : "Shortage",
+        needed, bunkable, items
+      };
+    }
+
+    // =========================================================================
+    // 6. LOGGING, UNDO & GOOGLE SHEETS SYNC
+    // =========================================================================
+    function addLogEntry({ date, dayName, timeSlot, subject, type, status, note, slotKey }) {
+      if (slotKey && isSlotLogged(slotKey)) {
+        showToast("Already marked for this slot");
+        return;
+      }
+      const entry = {
+        id: "LOG-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        date,
+        day: dayName || parseLocalISO(date).toLocaleDateString("en-IN", { weekday: "long" }),
+        timeSlot: timeSlot || "Extra",
+        subject,
+        type,
+        status,
+        note: (note || "").trim(),
+        slotKey: slotKey || ""
+      };
+      state.logs.unshift(entry);
+      if (slotKey) {
+        delete state.swapOverrides[slotKey];
+        delete state.notesDraft[slotKey];
+        if (state.swapOpenKey === slotKey) state.swapOpenKey = null;
+      }
+      saveState();
+      pushToSheet({ action: "add", entry });
+      render();
+      showToast(`${subject} (${type}) · ${status}`);
+    }
+
+    function deleteLog(id) {
+      const idx = state.logs.findIndex(l => l.id === id);
+      if (idx === -1) return;
+      const [removed] = state.logs.splice(idx, 1);
+      state.lastDeleted = { item: removed, index: idx };
+      saveState();
+      pushToSheet({ action: "delete", id: removed.id });
+      render();
+      showToast(`Deleted ${removed.subject} log`, true);
+    }
+
+    function undoDelete() {
+      if (!state.lastDeleted) return;
+      const { item, index } = state.lastDeleted;
+      state.logs.splice(Math.min(index, state.logs.length), 0, item);
+      state.lastDeleted = null;
+      saveState();
+      pushToSheet({ action: "add", entry: item });
+      render();
+      hideToast();
+    }
+
+    function markBulkSlots(slots, status, labelNote) {
+      const entries = [];
+      for (const s of slots) {
+        if (isSlotLogged(s.slotKey)) continue;
+        const entry = {
+          id: "LOG-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+          date: s.date,
+          day: s.dayName,
+          timeSlot: s.timeSlot,
+          subject: s.subject,
+          type: s.type,
+          status,
+          note: labelNote || "",
+          slotKey: s.slotKey
+        };
+        state.logs.unshift(entry);
+        entries.push(entry);
+      }
+      if (entries.length === 0) {
+        showToast("Nothing left to mark");
+        return;
+      }
+      saveState();
+      pushToSheet({ action: "bulkAdd", entries });
+      render();
+      showToast(`Marked ${entries.length} slot(s) as ${status}`);
+    }
+
+    async function pushToSheet(payload) {
+      if (!state.scriptUrl) return;
+      try {
+        state.syncing = true;
+        updateSyncDot();
+        const res = await fetch(state.scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+      } catch (err) {
+        state.queue.push(payload);
+        saveState();
+      } finally {
+        state.syncing = false;
+        updateSyncDot();
+      }
+    }
+
+    async function flushQueue() {
+      if (!state.scriptUrl || state.queue.length === 0) return;
+      const pending = [...state.queue];
+      state.queue = [];
+      saveState();
+      let failed = 0;
+      for (const p of pending) {
+        try {
+          const res = await fetch(state.scriptUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(p)
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+        } catch {
+          state.queue.push(p);
+          failed++;
+        }
+      }
+      saveState();
+      render();
+      showToast(failed === 0 ? "Queue synced to Google Sheets" : `${failed} item(s) still offline`);
+    }
+
+    async function pullFromSheet() {
+      if (!state.scriptUrl) {
+        showToast("Paste your Apps Script URL first");
+        return;
+      }
+      try {
+        state.syncing = true;
+        updateSyncDot();
+        const sep = state.scriptUrl.includes("?") ? "&" : "?";
+        const res = await fetch(`${state.scriptUrl}${sep}action=getLogs&t=${Date.now()}`);
+        const data = await res.json();
+        if (data && Array.isArray(data.logs)) {
+          state.logs = data.logs;
+          saveState();
+          render();
+          closeModal();
+          showToast(`Pulled ${data.logs.length} logs from Sheet`);
+        } else {
+          showToast("Unexpected response from Sheet");
+        }
+      } catch (e) {
+        showToast("Sync failed — check Apps Script access");
+      } finally {
+        state.syncing = false;
+        updateSyncDot();
+      }
+    }
+
+    function updateSyncDot() {
+      const dot = document.getElementById("sync-dot");
+      if (!dot) return;
+      if (!state.scriptUrl) { dot.className = "dot dim"; return; }
+      if (state.queue.length > 0 || state.syncing) { dot.className = "dot amber"; return; }
+      dot.className = "dot";
+    }
+
+    // =========================================================================
+    // 7. RENDERING HELPERS
+    // =========================================================================
+    function esc(str) {
+      return String(str || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function getPctColor(stats) {
+      if (stats.pct === null) return "var(--muted)";
+      return stats.status === "Safe" ? "var(--emerald-bright)" : "#F87171";
+    }
+
+    function renderSlotActionCard(slot, isHomeLive) {
+      const ov = state.swapOverrides[slot.slotKey];
+      const activeSubj = ov ? ov.subject : slot.subject;
+      const activeType = ov ? ov.type : slot.type;
+      const isSwapped = ov && (ov.subject !== slot.subject || ov.type !== slot.type);
+      const stats = getStats(activeSubj, activeType);
+      const pctText = stats.pct === null ? "—" : `${stats.pct.toFixed(1)}%`;
+      const swapOpen = state.swapOpenKey === slot.slotKey;
+      const draftNote = state.notesDraft[slot.slotKey] || "";
+
+      const allChoices = activeType === "Postings" ? POSTINGS.map(p => p.dept) : SUBJECTS;
+
+      return `
+        <div class="${isHomeLive ? 'hero-card hero-live' : 'card'}">
+          <div class="card-top-row">
+            <span class="badge ${isHomeLive ? 'badge-emerald' : 'badge-muted'} tabular">
+              ${isHomeLive ? 'LIVE NOW · ' : ''}${slot.timeSlot} · ${activeType}
+            </span>
+            <button class="btn btn-sm" onclick="toggleSwap('${slot.slotKey}', '${esc(activeSubj)}', '${activeType}')">
+              ${swapOpen ? 'Done' : 'Swap'}
+            </button>
+          </div>
+
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;">
+            <div>
+              <div class="hero-title">${esc(activeSubj)}</div>
+              <div class="hero-sub">
+                ${stats.conducted === 0 ? `Target ${stats.targetPct}% · No classes logged` : `${stats.present}/${stats.conducted} attended · Target ${stats.targetPct}%`}
+              </div>
+            </div>
+            <div class="hero-pct tabular" style="color:${getPctColor(stats)}">${pctText}</div>
+          </div>
+
+          ${isSwapped ? `
+            <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:10px;background:var(--amber-tint);border:1px solid var(--amber-border);font-size:11.5px;color:#FBBF24;">
+              <span>Swapped from ${esc(slot.subject)} (${slot.type})</span>
+              <button style="background:none;border:none;color:#FBBF24;font-weight:700;cursor:pointer;" onclick="resetSwap('${slot.slotKey}')">Reset</button>
+            </div>
+          ` : ''}
+
+          ${swapOpen ? `
+            <div class="swap-panel">
+              <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Type</div>
+              <div class="chip-row">
+                ${["Theory", "Practical", "Postings"].map(t => `
+                  <button class="chip ${activeType === t ? 'selected' : ''}" onclick="setSwapType('${slot.slotKey}', '${t}')">${t}</button>
+                `).join("")}
+              </div>
+              <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-top:10px;">Subject / Dept</div>
+              <div class="chip-row">
+                ${allChoices.map(s => `
+                  <button class="chip ${activeSubj === s ? 'selected' : ''}" onclick="setSwapSubj('${slot.slotKey}', '${esc(s)}')">${esc(s)}</button>
+                `).join("")}
+              </div>
+            </div>
+          ` : ''}
+
+          <input class="note-input" type="text" placeholder="Topic / journal note (optional)..." value="${esc(draftNote)}"
+            oninput="state.notesDraft['${slot.slotKey}'] = this.value" />
+
+          <div class="action-grid">
+            <button class="btn btn-present" onclick="markSlot('${slot.slotKey}', '${slot.date}', '${slot.dayName}', '${slot.timeSlot}', '${esc(slot.subject)}', '${slot.type}', 'Present')">Present</button>
+            <button class="btn btn-absent" onclick="markSlot('${slot.slotKey}', '${slot.date}', '${slot.dayName}', '${slot.timeSlot}', '${esc(slot.subject)}', '${slot.type}', 'Absent')">Absent</button>
+            <button class="btn btn-cancel" onclick="markSlot('${slot.slotKey}', '${slot.date}', '${slot.dayName}', '${slot.timeSlot}', '${esc(slot.subject)}', '${slot.type}', 'Cancelled')">Cancel</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSwap(key, currSubj, currType) {
+      if (!state.swapOverrides[key]) {
+        state.swapOverrides[key] = { subject: currSubj, type: currType };
+      }
+      state.swapOpenKey = state.swapOpenKey === key ? null : key;
+      render();
+    }
+
+    function setSwapType(key, type) {
+      const ov = state.swapOverrides[key] || { subject: SUBJECTS[0], type };
+      ov.type = type;
+      const list = type === "Postings" ? POSTINGS.map(p => p.dept) : SUBJECTS;
+      if (!list.includes(ov.subject)) ov.subject = list[0];
+      state.swapOverrides[key] = ov;
+      render();
+    }
+
+    function setSwapSubj(key, subject) {
+      if (!state.swapOverrides[key]) state.swapOverrides[key] = { subject, type: "Theory" };
+      state.swapOverrides[key].subject = subject;
+      render();
+    }
+
+    function resetSwap(key) {
+      delete state.swapOverrides[key];
+      state.swapOpenKey = null;
+      render();
+    }
+
+    function markSlot(slotKey, date, dayName, timeSlot, origSubj, origType, status) {
+      const ov = state.swapOverrides[slotKey];
+      const subject = ov ? ov.subject : origSubj;
+      const type = ov ? ov.type : origType;
+      let note = (state.notesDraft[slotKey] || "").trim();
+      if (ov && (ov.subject !== origSubj || ov.type !== origType)) {
+        const swapTag = `Swapped from ${origSubj} (${origType})`;
+        note = note ? `${swapTag} · ${note}` : swapTag;
+      }
+      addLogEntry({ date, dayName, timeSlot, subject, type, status, note, slotKey });
+    }
+
+    // =========================================================================
+    // 8. TAB RENDERERS
+    // =========================================================================
+    function renderHome() {
+      const now = getNow();
+      const todayISO = formatLocalISO(now);
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const todaySlots = getSlotsForDate(todayISO);
+
+      const activeSlot = todaySlots.find(s => toMinutes(s.start) <= nowMin && nowMin < toMinutes(s.end));
+      const nextSlot = todaySlots.find(s => toMinutes(s.start) > nowMin);
+      const backlogs = getBacklogs();
+
+      let heroHTML = "";
+      if (activeSlot && !isSlotLogged(activeSlot.slotKey)) {
+        heroHTML = renderSlotActionCard(activeSlot, true);
+      } else {
+        let statusTitle = "No Active Lecture";
+        let statusSub = now.toLocaleDateString("en-IN", { weekday: "long", month: "short", day: "numeric" }) +
+                        " · " + now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+        if (activeSlot && isSlotLogged(activeSlot.slotKey)) {
+          statusTitle = "Current Slot Marked";
+          statusSub = `${activeSlot.subject} (${activeSlot.type}) logged · ${activeSlot.timeSlot}`;
+        } else if (todayISO >= VACATION_START && todayISO <= VACATION_END) {
+          statusTitle = "Summer Vacation";
+          statusSub = "Scheduled break (May 24 – May 30, 2027)";
+        } else if (now.getDay() === 0) {
+          statusTitle = "Sunday Holiday";
+          statusSub = "No lectures, practicals, or postings today";
+        } else if (isSecondOrFourthSaturday(now)) {
+          statusTitle = "2nd/4th Saturday · Lecture Holiday";
+          statusSub = "Theory & Practicals off · Clinical Postings 10:00–13:00";
+        }
+
+        heroHTML = `
+          <div class="hero-card">
+            <div class="card-top-row">
+              <span class="badge badge-muted">STATUS</span>
+              <span class="tabular" style="font-size:12px;color:var(--muted);">${formatPrettyDate(todayISO)}</span>
+            </div>
+            <div class="hero-title">${statusTitle}</div>
+            <div class="hero-sub">${statusSub}</div>
+            <div class="divider"></div>
+            <div class="next-meta">
+              <span class="next-meta-label">Next Lecture</span>
+              <span class="next-meta-val tabular">
+                ${nextSlot ? `${esc(nextSlot.subject)} (${nextSlot.type}) · ${nextSlot.start}` : "No more slots today"}
+              </span>
+            </div>
+          </div>
+        `;
+      }
+
+      const backlogBanner = backlogs.length > 0 ? `
+        <div class="backlog-banner" onclick="switchTab('backlogs')">
+          <span>${backlogs.length} unmarked ${backlogs.length === 1 ? 'lecture' : 'lectures'} in Backlogs</span>
+          <span>Review →</span>
+        </div>
+      ` : "";
+
+      const recentLogs = state.logs.slice(0, 12);
+      const logsHTML = recentLogs.length === 0
+        ? `<div class="empty-state">No attendance logged yet. Tap a live slot, check Backlogs, or log an extra class.</div>`
+        : recentLogs.map(l => {
+            const stClass = l.status === "Present" ? "badge-emerald" : l.status === "Absent" ? "badge-red" : "badge-muted";
+            return `
+              <div class="log-row">
+                <div class="log-left">
+                  <div class="log-title">
+                    <span>${esc(l.subject)}</span>
+                    <span class="badge badge-muted">${esc(l.type)}</span>
+                    ${l.timeSlot === "Extra" ? `<span class="badge badge-muted">Extra</span>` : ""}
+                  </div>
+                  <div class="log-sub tabular">${formatPrettyDate(l.date)} · ${esc(l.timeSlot)}</div>
+                  ${l.note ? `<div class="log-note">${esc(l.note)}</div>` : ""}
+                </div>
+                <div class="log-right">
+                  <span class="badge ${stClass}">${l.status}</span>
+                  <button class="trash-btn" aria-label="Delete log" onclick="deleteLog('${l.id}')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+      return `
+        ${heroHTML}
+        ${backlogBanner}
+        <button class="btn-cta" onclick="openExtraModal()">+ Log Extra Class</button>
+        <div class="section-head">
+          <span class="section-title">Recent Logs</span>
+          <span class="tabular" style="font-size:12px;color:var(--dim);">${state.logs.length} total</span>
+        </div>
+        ${logsHTML}
+      `;
+    }
+
+    function renderSubjectList(type) {
+      const list = type === "Postings" ? POSTINGS.map(p => p.dept) : SUBJECTS;
+      const target = type === "Practical" ? 80 : 75;
+      const statsList = list.map(name => ({ name, stats: getStats(name, type) }));
+      const shortages = statsList.filter(x => x.stats.status === "Shortage");
+
+      const bannerKey = `muhs_${type}`;
+      const muhsBanner = (shortages.length > 0 && !state.dismissedBanners[bannerKey]) ? `
+        <div class="muhs-banner">
+          <div>
+            <strong>MUHS Eligibility Alert (${target}% min)</strong>
+            Below target in ${shortages.map(s => `${s.name} (${s.stats.pct.toFixed(1)}%)`).join(", ")}.
+          </div>
+          <button class="close-btn" style="width:26px;height:26px;font-size:14px;" onclick="state.dismissedBanners['${bannerKey}']=true;render()">×</button>
+        </div>
+      ` : "";
+
+      const todayISO = formatLocalISO(getNow());
+
+      const cards = statsList.map(({ name, stats }) => {
+        const pctStr = stats.pct === null ? "—" : `${stats.pct.toFixed(1)}%`;
+        const fillPct = stats.pct === null ? 0 : Math.min(100, stats.pct);
+        const fillCol = stats.pct === null ? "var(--dim)" : stats.status === "Safe" ? "var(--emerald)" : "var(--red)";
+        let metaRight = "Not started";
+        if (stats.conducted > 0) {
+          metaRight = stats.status === "Safe"
+            ? (stats.bunkable > 0 ? `+${stats.bunkable} can bunk` : "On exact threshold")
+            : `Need ${stats.needed} more`;
+        }
+        let postingDates = "";
+        if (type === "Postings") {
+          const p = POSTINGS.find(x => x.dept === name);
+          const isCurr = p && todayISO >= p.start && todayISO <= p.end;
+          postingDates = p ? `${formatPrettyDate(p.start)} – ${formatPrettyDate(p.end)}${isCurr ? " · Active" : ""}` : "";
+        }
+
+        return `
+          <div class="subject-card" onclick="openDetailModal('${esc(name)}', '${type}')">
+            <div class="subject-row">
+              <div>
+                <div class="subject-name">${esc(name)}</div>
+                <div class="subject-meta tabular">
+                  ${postingDates ? `${postingDates}<br/>` : ""}
+                  ${stats.present}/${stats.conducted} attended · ${metaRight}
+                </div>
+              </div>
+              <div class="subject-pct tabular" style="color:${getPctColor(stats)}">${pctStr}</div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${fillPct}%;background:${fillCol};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="section-head" style="margin-top:4px;">
+          <span class="section-title">${type} · ${target}% Target</span>
+          ${type === "Practical" ? `<span class="badge badge-amber">High Priority</span>` : `<span class="badge badge-muted">Batch ${type === "Postings" ? "C" : "B"}</span>`}
+        </div>
+        ${muhsBanner}
+        ${cards}
+      `;
+    }
+
+    function renderBacklogs() {
+      const backlogs = getBacklogs();
+      const todayISO = formatLocalISO(getNow());
+
+      const controls = `
+        <div class="card" style="padding:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:14px;font-weight:700;">Unmarked Slots (${backlogs.length})</div>
+              <div style="font-size:12px;color:var(--muted);">Auto-tracked since Nov 16, 2026</div>
+            </div>
+            ${backlogs.length > 0 ? `<button class="btn btn-present btn-sm" onclick="markAllBacklogsPresent()">Mark All Present</button>` : ""}
+          </div>
+          <div class="divider"></div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input id="holiday-date-input" class="text-input" type="date" value="${todayISO}" min="${START_DATE}" max="${END_DATE}" style="padding:8px 10px;font-size:12.5px;" />
+            <button class="btn btn-sm" style="white-space:nowrap;" onclick="markHolidayByDate()">Mark Day Holiday</button>
+          </div>
+        </div>
+      `;
+
+      if (backlogs.length === 0) {
+        return `
+          ${controls}
+          <div class="empty-state">All caught up! Zero unmarked lectures or postings.</div>
+        `;
+      }
+
+      // Group by date
+      const grouped = {};
+      for (const s of backlogs) {
+        if (!grouped[s.date]) grouped[s.date] = [];
+        grouped[s.date].push(s);
+      }
+
+      const groupsHTML = Object.keys(grouped).map(dateISO => {
+        const daySlots = grouped[dateISO];
+        return `
+          <div class="day-header">
+            <span class="day-title">${formatDayHeading(dateISO)}</span>
+            <div class="day-actions">
+              <button class="btn btn-present btn-sm" onclick="markDay('${dateISO}', 'Present')">Day P</button>
+              <button class="btn btn-absent btn-sm" onclick="markDay('${dateISO}', 'Absent')">Day A</button>
+              <button class="btn btn-cancel btn-sm" onclick="markDay('${dateISO}', 'Cancelled', 'Holiday / Mass Bunk')">Holiday</button>
+            </div>
+          </div>
+          ${daySlots.map(s => renderSlotActionCard(s, false)).join("")}
+        `;
+      }).join("");
+
+      return controls + groupsHTML;
+    }
+
+    function markAllBacklogsPresent() {
+      const b = getBacklogs();
+      markBulkSlots(b, "Present", "Bulk catch-up");
+    }
+
+    function markDay(dateISO, status, note) {
+      const slots = getSlotsForDate(dateISO).filter(s => !isSlotLogged(s.slotKey));
+      markBulkSlots(slots, status, note || "");
+    }
+
+    function markHolidayByDate() {
+      const el = document.getElementById("holiday-date-input");
+      if (!el || !el.value) return;
+      const slots = getSlotsForDate(el.value).filter(s => !isSlotLogged(s.slotKey));
+      if (slots.length === 0) {
+        showToast("No unmarked slots on that date");
+        return;
+      }
+      markBulkSlots(slots, "Cancelled", "Holiday / Mass Bunk");
+    }
+
+    // =========================================================================
+    // 9. MODALS (SUBJECT DETAIL, EXTRA CLASS, SIMULATOR, SHEETS)
+    // =========================================================================
+    function openModal(html) {
+      document.getElementById("modal-sheet").innerHTML = html;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+    }
+
+    function openDetailModal(subject, type) {
+      const stats = getStats(subject, type);
+      const pctStr = stats.pct === null ? "—" : `${stats.pct.toFixed(1)}%`;
+      const advice = stats.conducted === 0
+        ? `Target is ${stats.targetPct}%. No classes recorded yet.`
+        : stats.status === "Safe"
+          ? `Safe above ${stats.targetPct}%. You can miss ${stats.bunkable} consecutive ${stats.bunkable === 1 ? 'class' : 'classes'} and stay eligible.`
+          : `Shortage! Attend the next ${stats.needed} consecutive ${stats.needed === 1 ? 'class' : 'classes'} to reach ${stats.targetPct}%.`;
+
+      const historyHTML = stats.items.length === 0
+        ? `<div class="empty-state" style="padding:16px 0;">No logs for ${esc(subject)} (${type}) yet.</div>`
+        : stats.items.slice(0, 25).map(l => {
+            const stClass = l.status === "Present" ? "badge-emerald" : l.status === "Absent" ? "badge-red" : "badge-muted";
+            return `
+              <div class="log-row" style="margin-bottom:6px;padding:10px 12px;">
+                <div class="log-left">
+                  <div class="log-sub tabular" style="margin:0;color:var(--text);font-weight:600;">${formatPrettyDate(l.date)} · ${esc(l.timeSlot)}</div>
+                  ${l.note ? `<div class="log-note">${esc(l.note)}</div>` : ""}
+                </div>
+                <div class="log-right">
+                  <span class="badge ${stClass}">${l.status}</span>
+                  <button class="trash-btn" onclick="deleteLog('${l.id}');openDetailModal('${esc(subject)}','${type}')">×</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+      openModal(`
+        <div class="modal-head">
+          <div>
+            <div class="modal-title">${esc(subject)}</div>
+            <div style="font-size:12px;color:var(--muted);">${type} · ${stats.targetPct}% Target</div>
+          </div>
+          <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+
+        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px;">
+          <span style="font-size:32px;font-weight:800;letter-spacing:-0.03em;color:${getPctColor(stats)}" class="tabular">${pctStr}</span>
+          <span class="badge ${stats.status === 'Safe' ? 'badge-emerald' : stats.status === 'Shortage' ? 'badge-red' : 'badge-muted'}">${stats.status}</span>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-num tabular" style="color:var(--emerald-bright)">${stats.present}</div><div class="stat-lbl">Present</div></div>
+          <div class="stat-box"><div class="stat-num tabular" style="color:#F87171">${stats.absent}</div><div class="stat-lbl">Absent</div></div>
+          <div class="stat-box"><div class="stat-num tabular">${stats.status === 'Shortage' ? stats.needed : stats.bunkable}</div><div class="stat-lbl">${stats.status === 'Shortage' ? 'Needed' : 'Safe Bunk'}</div></div>
+        </div>
+
+        <div style="padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);font-size:12.5px;color:var(--muted);margin-bottom:14px;">
+          ${advice}
+        </div>
+
+        <div class="section-title" style="margin-bottom:8px;">History (${stats.items.length})</div>
+        ${historyHTML}
+      `);
+    }
+
+    let extraDraft = { type: "Theory", subject: "Pathology", status: "Present" };
+
+    function openExtraModal() {
+      const todayISO = formatLocalISO(getNow());
+      const list = extraDraft.type === "Postings" ? POSTINGS.map(p => p.dept) : SUBJECTS;
+      if (!list.includes(extraDraft.subject)) extraDraft.subject = list[0];
+
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">Log Extra Class</div>
+          <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+
+        <label class="field-label">Date</label>
+        <input id="ex-date" class="text-input" type="date" value="${todayISO}" />
+
+        <label class="field-label">Type</label>
+        <div class="chip-row">
+          ${["Theory", "Practical", "Postings"].map(t => `
+            <button class="chip ${extraDraft.type === t ? 'selected' : ''}" onclick="extraDraft.type='${t}';openExtraModal()">${t}</button>
+          `).join("")}
+        </div>
+
+        <label class="field-label">Subject / Department</label>
+        <div class="chip-row">
+          ${list.map(s => `
+            <button class="chip ${extraDraft.subject === s ? 'selected' : ''}" onclick="extraDraft.subject='${esc(s)}';openExtraModal()">${esc(s)}</button>
+          `).join("")}
+        </div>
+
+        <label class="field-label">Status</label>
+        <div class="chip-row">
+          ${["Present", "Absent"].map(st => `
+            <button class="chip ${extraDraft.status === st ? 'selected' : ''}" onclick="extraDraft.status='${st}';openExtraModal()">${st}</button>
+          `).join("")}
+        </div>
+
+        <label class="field-label">Topic / Note (Optional)</label>
+        <input id="ex-note" class="text-input" type="text" placeholder="e.g., Extra seminar, Gram staining..." />
+
+        <button class="btn-cta" style="margin-top:16px;margin-bottom:0;" onclick="submitExtraClass()">Save Extra Class</button>
+      `);
+    }
+
+    function submitExtraClass() {
+      const date = document.getElementById("ex-date").value || formatLocalISO(getNow());
+      const note = document.getElementById("ex-note").value || "";
+      addLogEntry({
+        date,
+        timeSlot: "Extra",
+        subject: extraDraft.subject,
+        type: extraDraft.type,
+        status: extraDraft.status,
+        note,
+        slotKey: ""
+      });
+      closeModal();
+    }
+
+    function openSimModal() {
+      const now = getNow();
+      const iso = formatLocalISO(now);
+      const hhmm = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">Clock & Time Preview</div>
+          <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+          Preview how the Home live card behaves at any date and time.
+        </div>
+
+        <div class="chip-row" style="margin-bottom:12px;">
+          <button class="chip ${!state.simDate ? 'selected' : ''}" onclick="state.simDate=null;closeModal();render();">Real Clock</button>
+          <button class="chip" onclick="setSimPreset('2026-12-21','09:30')">Mon 9:30 AM</button>
+          <button class="chip" onclick="setSimPreset('2026-12-21','10:30')">Mon Posting</button>
+          <button class="chip" onclick="setSimPreset('2026-12-25','15:30')">Fri 3:30 PM</button>
+          <button class="chip" onclick="setSimPreset('2026-12-26','09:30')">4th Sat Holiday</button>
+        </div>
+
+        <label class="field-label">Custom Date & Time</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="sim-date-in" class="text-input" type="date" value="${iso}" />
+          <input id="sim-time-in" class="text-input" type="time" value="${hhmm}" />
+        </div>
+        <button class="btn-cta" style="margin-top:14px;margin-bottom:0;" onclick="applyCustomSim()">Apply Preview Time</button>
+      `);
+    }
+
+    function setSimPreset(iso, hhmm) {
+      const [y, m, d] = iso.split("-").map(Number);
+      const [h, min] = hhmm.split(":").map(Number);
+      state.simDate = new Date(y, m - 1, d, h, min, 0);
+      closeModal();
+      render();
+    }
+
+    function applyCustomSim() {
+      const iso = document.getElementById("sim-date-in").value;
+      const hhmm = document.getElementById("sim-time-in").value;
+      if (iso && hhmm) setSimPreset(iso, hhmm);
+    }
+
+    function openSheetsModal() {
+      openModal(`
+        <div class="modal-head">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="modal-title">Google Sheets Sync</span>
+            <span class="badge badge-emerald">${APP_VERSION}</span>
+          </div>
+          <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+
+        <label class="field-label">Google Apps Script Web App URL (/exec)</label>
+        <input id="script-url-in" class="text-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(state.scriptUrl)}" />
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+          <button class="btn btn-present" onclick="saveScriptUrl()">Save URL</button>
+          <button class="btn" onclick="pullFromSheet()">Pull from Sheet</button>
+        </div>
+
+        ${state.queue.length > 0 ? `
+          <button class="btn" style="width:100%;margin-top:8px;border-color:var(--amber-border);color:#FBBF24;" onclick="flushQueue()">
+            Retry Offline Queue (${state.queue.length})
+          </button>
+        ` : ""}
+
+        <div class="divider"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn" onclick="exportJSON()">Export JSON</button>
+          <button class="btn" onclick="document.getElementById('import-file').click()">Import JSON</button>
+        </div>
+        <input id="import-file" type="file" accept="application/json" style="display:none;" onchange="importJSON(event)" />
+
+        <a href="${SHEET_VIEW_URL}" target="_blank" rel="noopener" class="btn" style="width:100%;margin-top:10px;text-decoration:none;">
+          Open Google Sheet ↗
+        </a>
+
+        <div style="text-align:center;font-size:11px;color:var(--dim);margin-top:12px;">
+          MBBS 2nd Year Attendance · ${APP_VERSION} · ${state.logs.length} local logs
+        </div>
+      `);
+    }
+
+    function saveScriptUrl() {
+      const val = (document.getElementById("script-url-in").value || "").trim();
+      state.scriptUrl = val;
+      saveState();
+      showToast(val ? "Apps Script URL saved" : "Disconnected from Sheet");
+      closeModal();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ version: APP_VERSION, exportedAt: new Date().toISOString(), logs: state.logs }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `mbbs2-attendance-${formatLocalISO(new Date())}.json`;
+      a.click();
+      showToast("Backup JSON exported");
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const imported = Array.isArray(parsed) ? parsed : parsed.logs;
+          if (!Array.isArray(imported)) throw new Error("Invalid");
+          state.logs = imported;
+          saveState();
+          render();
+          closeModal();
+          showToast(`Imported ${imported.length} logs`);
+        } catch {
+          showToast("Invalid JSON backup file");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 10. FLOATING DOCK & MAIN RENDER LOOP
+    // =========================================================================
+    function switchTab(tab) {
+      state.tab = tab;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      render();
+    }
+
+    function renderDock(backlogCount) {
+      const tabs = [
+        { id: "home", label: "Home", svg: `<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/>` },
+        { id: "theory", label: "Theory", svg: `<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>` },
+        { id: "practical", label: "Practical", svg: `<path d="M9 3h6"/><path d="M10 3v6.5L4.5 19A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2L14 9.5V3"/>` },
+        { id: "postings", label: "Postings", svg: `<path d="M4.5 12.5A7.5 7.5 0 0 1 19.5 12.5"/><path d="M12 5v14"/><path d="M8 9h8"/>` },
+        { id: "backlogs", label: "Backlogs", svg: `<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>`, badge: backlogCount }
+      ];
+
+      document.getElementById("dock").innerHTML = tabs.map(t => {
+        const active = state.tab === t.id;
+        return `
+          <button class="dock-btn ${active ? 'active' : ''}" title="${t.label}" aria-label="${t.label}" onclick="switchTab('${t.id}')">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${active ? '2.15' : '1.8'}" stroke-linecap="round" stroke-linejoin="round">
+              ${t.svg}
+            </svg>
+            ${t.badge > 0 ? `<span class="dock-badge tabular">${t.badge > 99 ? '99+' : t.badge}</span>` : ""}
+          </button>
+        `;
+      }).join("");
+    }
+
+    let toastTimer = null;
+    function showToast(msg, showUndo = false) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-undo").style.display = showUndo ? "inline-block" : "none";
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, showUndo ? 4500 : 2500);
+    }
+
+    function hideToast() {
+      document.getElementById("toast").classList.remove("show");
+    }
+
+    function render() {
+      // Update header Live pill
+      const simPill = document.getElementById("sim-pill");
+      const simDot = document.getElementById("sim-dot");
+      const simLbl = document.getElementById("sim-label");
+      if (state.simDate) {
+        simPill.classList.add("active-sim");
+        simDot.className = "dot amber";
+        simLbl.textContent = `${pad(state.simDate.getHours())}:${pad(state.simDate.getMinutes())}`;
+      } else {
+        simPill.classList.remove("active-sim");
+        simDot.className = "dot";
+        simLbl.textContent = "Live";
+      }
+
+      const main = document.getElementById("main-view");
+      if (state.tab === "home") main.innerHTML = renderHome();
+      else if (state.tab === "theory") main.innerHTML = renderSubjectList("Theory");
+      else if (state.tab === "practical") main.innerHTML = renderSubjectList("Practical");
+      else if (state.tab === "postings") main.innerHTML = renderSubjectList("Postings");
+      else if (state.tab === "backlogs") main.innerHTML = renderBacklogs();
+
+      renderDock(getBacklogs().length);
+      updateSyncDot();
+    }
+
+    // Boot
+    loadState();
+    render();
+    setInterval(() => { if (!state.simDate && state.tab === "home") render(); }, 60000);
+  </script>
+</body>
+</html>
